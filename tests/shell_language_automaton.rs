@@ -126,10 +126,10 @@ fn test_rec() {
     let am = automaton_shell_rec();
     let runner = am.run(source_code);
 
-    assert!(runner.tokens[0].text == "'That thing'".to_string());
-    assert!(runner.tokens[1].text == "  \t  ".to_string());
-    assert!(runner.tokens[2].text == "\"Hello\\\"'stuff\"".to_string());
-    assert!(runner.tokens[3].text == "".to_string());
+    assert!(runner.tokens[0].text == "'That thing'");
+    assert!(runner.tokens[1].text == "  \t  ");
+    assert!(runner.tokens[2].text == "\"Hello\\\"'stuff\"");
+    assert!(runner.tokens[3].text.is_empty());
 
     assert!(runner.tokens[0].type_id == TokenType::StringJoined as i32);
     assert!(runner.tokens[1].type_id == TokenType::Whitespace as i32);
@@ -147,14 +147,14 @@ fn test_ite() {
     let am = automaton_shell();
     let runner = am.run_loop(source_code);
 
-    assert!(runner.tokens[0].text == "'".to_string());
-    assert!(runner.tokens[1].text == "That thing".to_string());
-    assert!(runner.tokens[2].text == "'".to_string());
-    assert!(runner.tokens[3].text == "  \t  ".to_string());
-    assert!(runner.tokens[4].text == "\"".to_string());
-    assert!(runner.tokens[5].text == "Hello\\\"'stuff".to_string());
-    assert!(runner.tokens[6].text == "\"".to_string());
-    assert!(runner.tokens[7].text == "".to_string());
+    assert!(runner.tokens[0].text == "'");
+    assert!(runner.tokens[1].text == "That thing");
+    assert!(runner.tokens[2].text == "'");
+    assert!(runner.tokens[3].text == "  \t  ");
+    assert!(runner.tokens[4].text == "\"");
+    assert!(runner.tokens[5].text == "Hello\\\"'stuff");
+    assert!(runner.tokens[6].text == "\"");
+    assert!(runner.tokens[7].text.is_empty());
 
     assert!(runner.tokens[0].type_id == TokenType::StringSeparator as i32);
     assert!(runner.tokens[1].type_id == TokenType::StringSingleQuoteContent as i32);

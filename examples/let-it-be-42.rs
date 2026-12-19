@@ -61,7 +61,7 @@ fn main() {
     );
 
     // Run the FSM with an empty string as the source code
-    let source_code = format!("let answer = 42");
+    let source_code = "let answer = 42".to_string();
     let runner = am.run(source_code);
 
     // Print the parsed tokens to the console

@@ -68,15 +68,15 @@ pub struct Finder {
 impl<'a> Automaton {
     pub fn new(state_initial: i32, state_final: i32) -> Automaton {
         Automaton {
-            state_initial: state_initial,
-            state_final: state_final,
+            state_initial,
+            state_final,
             finders: vec![],
         }
     }
 
     pub fn run(&'a self, source: std::string::String) -> Runner<'a> {
         let mut runner = Runner {
-            source: source,
+            source,
             automaton: self,
             state: self.state_initial,
             tokens: vec![],
@@ -89,7 +89,7 @@ impl<'a> Automaton {
 
     pub fn run_loop(&'a self, source: std::string::String) -> Runner<'a> {
         let mut runner = Runner {
-            source: source,
+            source,
             automaton: self,
             state: self.state_initial,
             tokens: vec![],
@@ -108,19 +108,19 @@ impl<'a> Automaton {
         callback: fn(runner: &mut Runner, finder: &Finder) -> bool,
     ) {
         self.finders.push(Finder {
-            state_from: state_from,
-            state_to: state_to,
-            callback: callback,
+            state_from,
+            state_to,
+            callback,
             regex: None,
             automaton: None,
-            token_type: token_type,
+            token_type,
             join_tokens: false,
         })
     }
 
     fn finder_whitespace(runner: &mut Runner, finder: &Finder) -> bool {
         let ws = &[' ', '\t'];
-        if runner.source.len() > 0 && ws.contains(&(runner.source.as_bytes()[0] as char)) {
+        if !runner.source.is_empty() && ws.contains(&(runner.source.as_bytes()[0] as char)) {
             let mut num_spaces = 1;
             for i in 1..runner.source.len() {
                 if ws.contains(&(runner.source.as_bytes()[i] as char)) {
@@ -135,7 +135,7 @@ impl<'a> Automaton {
                 return true;
             }
         }
-        return false;
+        false
     }
 
     pub fn find_whitespace(&mut self, token_type: i32, state_from: i32, state_to: i32) {
@@ -148,7 +148,7 @@ impl<'a> Automaton {
     }
 
     fn finder_end(runner: &mut Runner, finder: &Finder) -> bool {
-        if runner.source.len() == 0 {
+        if runner.source.is_empty() {
             runner.add_token(Token::new(finder.token_type, "".to_string()));
             true
         } else {
@@ -167,27 +167,24 @@ impl<'a> Automaton {
             .unwrap()
             .find(runner.source.clone().deref())
         {
-            Some(regex_match) => {
-                if regex_match.start() == 0 {
-                    let text = runner.source.clone().deref()[..regex_match.end()].to_string();
-                    runner.add_token(Token::new(finder.token_type, text));
-                    true
-                } else {
-                    false
-                }
+            Some(regex_match) if regex_match.start() == 0 => {
+                let text = runner.source.clone().deref()[..regex_match.end()].to_string();
+                runner.add_token(Token::new(finder.token_type, text));
+                true
             }
+            Some(_) => false,
             None => false,
         }
     }
 
     pub fn find_regex(&mut self, token_type: i32, state_from: i32, state_to: i32, re: Regex) {
         self.finders.push(Finder {
-            state_from: state_from,
-            state_to: state_to,
+            state_from,
+            state_to,
             callback: Automaton::finder_regex,
             regex: Some(re),
             automaton: None,
-            token_type: token_type,
+            token_type,
             join_tokens: false,
         })
     }
@@ -230,8 +227,8 @@ impl<'a> Automaton {
         am: Automaton,
     ) -> &'a mut Finder {
         self.finders.push(Finder {
-            state_from: state_from,
-            state_to: state_to,
+            state_from,
+            state_to,
             callback: Automaton::finder_automaton,
             regex: None,
             automaton: Some(am),
@@ -247,8 +244,8 @@ impl<'a> Automaton {
 
     pub fn find_me(&'a mut self, state_from: i32, state_to: i32) -> &'a mut Finder {
         self.finders.push(Finder {
-            state_from: state_from,
-            state_to: state_to,
+            state_from,
+            state_to,
             callback: Automaton::finder_me,
             regex: None,
             automaton: None,
@@ -277,10 +274,7 @@ impl std::clone::Clone for Automaton {
 
 impl Token {
     pub fn new(type_id: i32, text: std::string::String) -> Token {
-        Token {
-            type_id: type_id,
-            text: text,
-        }
+        Token { type_id, text }
     }
 }
 
@@ -300,7 +294,7 @@ impl<'a> Runner<'a> {
     fn run(&mut self) {
         for finder in self.automaton.finders.iter() {
             let func = finder.callback;
-            if self.state == finder.state_from && func(self, finder) == true {
+            if self.state == finder.state_from && func(self, finder) {
                 self.state = finder.state_to;
             }
         }
@@ -310,13 +304,13 @@ impl<'a> Runner<'a> {
         let mut has_reached_end = false;
         loop {
             self.run();
-            if self.completed() == false || has_reached_end {
+            if !self.completed() || has_reached_end {
                 break;
             }
             self.state = self.automaton.state_initial;
             // we let the automaton run one last time before going out,
             // which allows it to catch an "EOF" token type if needed
-            has_reached_end = self.source.len() == 0;
+            has_reached_end = self.source.is_empty();
         }
     }
 
