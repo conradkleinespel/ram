@@ -12,6 +12,7 @@ name: Rust
 
 jobs:
   build:
+    name: Build ram
     runs-on: ubuntu-latest
 
     steps:
