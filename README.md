@@ -1,6 +1,7 @@
 # Rustastic Automaton
 
-`ram` allows you to ease the creation of a language lexer based on finite state machines.
+`ram` allows you to ease the creation of a language lexer based on finite state
+machines.
 
 ## Usage
 
